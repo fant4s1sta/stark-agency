@@ -3,6 +3,15 @@ import {createRoot} from 'react-dom/client'
 import {studioScene,type Member} from './scene'
 import './style.css'
 type Run={phase:string,before?:string,after?:string,review?:string,dir?:string,error?:string}
+const modelOptions = [
+  ['gpt-6.2-sol', 'GPT-6.2 Sol'],
+  ['gpt-6.2-astra', 'GPT-6.2 Astra'],
+  ['gpt-6.1-terra', 'GPT-6.1 Terra'],
+  ['gpt-6.1-sol', 'GPT-6.1 Sol'],
+  ['gpt-6-astra', 'GPT-6 Astra'],
+  ['gpt-6-sol', 'GPT-6 Sol'],
+  ['gpt-6-luna', 'GPT-6 Luna'],
+] as const
 type Config={key:string,developer:string,reviewer:string}
 declare global{interface Window{studio?:{state:()=>Promise<Run>,run:(c:Config)=>Promise<void>,listen:(f:(s:Run)=>void)=>()=>void,folder:()=>Promise<string>}}}
 const phases:Record<string,string>={idle:'待命',develop:'开发中',review:'评审中',done:'评审完成',error:'执行中断'}
@@ -12,7 +21,7 @@ function App(){
   const host=useRef<HTMLDivElement>(null),world=useRef<ReturnType<typeof studioScene>|null>(null)
   const [member,setMember]=useState<Member>('Jarvis'),[panel,setPanel]=useState(false),[settings,setSettings]=useState(false)
   const [run,setRun]=useState<Run>({phase:'idle'}),[mode,setMode]=useState(''),[error,setError]=useState(''),[detail,setDetail]=useState(false)
-  const [config,setConfig]=useState<Config>({key:'',developer:'',reviewer:''})
+  const [config,setConfig]=useState<Config>({key:'',developer:'gpt-6.2-sol',reviewer:'gpt-6.2-sol'})
   const timers=useRef<number[]>([]),pending=useRef(false)
   const busy=['develop','review'].includes(run.phase)
   function choose(m:Member){setMember(m);setPanel(true)}
@@ -44,7 +53,14 @@ function App(){
     <footer><div><small>{mode||'当前任务'}　·　{phases[run.phase]}</small><h3>修复订单状态筛选</h3></div><div className="buttons"><button disabled={busy} onClick={demonstrate}>播放演示</button><button className="primary" disabled={busy} onClick={()=>setSettings(true)}>运行模型任务 ↗</button></div></footer>
     {(run.error||error)&&<div role="alert" className="alert">{run.error||error}</div>}
     {(settings||detail)&&<div className="veil"><section className="dialog"><button className="close" onClick={()=>{setSettings(false);setDetail(false)}} aria-label="关闭">×</button>{settings?<form onSubmit={execute}><small>成员配置</small><h2>运行模型任务</h2><p>使用 OpenAI API 完成一次真实开发与评审。密钥仅在当前窗口会话中使用。</p>
-    {(['key','developer','reviewer'] as const).map((k,i)=><label key={k}>{['API 密钥','DUM-E · 开发模型','Jarvis · 评审模型'][i]}<input required type={k==='key'?'password':'text'} placeholder={i?'输入账号可用的模型 ID':'输入密钥'} value={config[k]} onChange={e=>setConfig({...config,[k]:e.target.value})}/></label>)}
+    <label>API 密钥<input required type="password" placeholder="输入密钥" value={config.key} onChange={e=>setConfig({...config,key:e.target.value})}/></label>
+    {(['developer','reviewer'] as const).map(k=><React.Fragment key={k}>
+      <label>{k==='developer'?'DUM-E · 开发模型':'Jarvis · 评审模型'}
+        <select value={config[k]} onChange={e=>setConfig({...config,[k]:e.target.value})}>
+          {modelOptions.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+    </React.Fragment>)}
     <button className="primary" disabled={!window.studio||busy}>开始开发与评审</button>{!window.studio&&<p>请在桌面应用中运行真实任务。浏览器支持场景和演示回放。</p>}</form>:<><small>{mode}</small><h2>交接记录</h2><h4>原文件</h4><pre>{run.before}</pre><h4>DUM-E 的修改</h4><pre>{run.after}</pre><h4>Jarvis 的评审</h4><p>{run.review||'评审中…'}</p>{run.dir&&<button onClick={()=>window.studio?.folder()}>打开产物目录 ↗</button>}</>}</section></div>}
   </main>
 }
