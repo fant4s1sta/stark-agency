@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "desktop.cjs",
+  "main": "src/desktop/main.cjs",
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "start": "npm run build && electron .",
@@ -15,9 +15,8 @@
     "appId": "studio.stark.agency",
     "files": [
       "dist/**",
-      "desktop.cjs",
-      "preload.cjs",
-      "workflow.cjs"
+      "src/desktop/**/*.cjs",
+      "src/agents/**/*.cjs"
     ],
     "linux": {
       "target": "deb",

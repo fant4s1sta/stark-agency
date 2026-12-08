@@ -1,6 +1,6 @@
 const {app,BrowserWindow,ipcMain,shell}=require('electron')
 const path=require('node:path')
-const {run}=require('./workflow.cjs')
+const {run}=require('../agents/workflow.cjs')
 let windowRef, busy=false, state={phase:'idle'}
 function publish(next){
   state=next
@@ -10,7 +10,7 @@ function createWindow(){
   windowRef=new BrowserWindow({width:1300,height:850,minWidth:820,minHeight:540,title:'Stark Agency',webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   windowRef.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   windowRef.webContents.on('will-navigate',event=>event.preventDefault())
-  windowRef.loadFile(path.join(__dirname,'dist/index.html'))
+  windowRef.loadFile(path.join(app.getAppPath(),'dist/index.html'))
 }
 app.whenReady().then(()=>{
   createWindow()

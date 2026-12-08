@@ -1,7 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {createRoot} from 'react-dom/client'
-import {studioScene,type Member} from './scene'
-import './style.css'
+import {studioScene,type Member} from './studio/scene'
 type Run={phase:string,before?:string,after?:string,review?:string,dir?:string,error?:string}
 const modelOptions = [
   ['gpt-6.2-sol', 'GPT-6.2 Sol'],
@@ -17,7 +15,7 @@ declare global{interface Window{studio?:{state:()=>Promise<Run>,run:(c:Config)=>
 const phases:Record<string,string>={idle:'待命',develop:'开发中',review:'评审中',done:'评审完成',error:'执行中断'}
 const before='export function filterOrders(orders, status) {\n  return orders.filter(order => order.status === status);\n}'
 const after=before.replace('  return orders.filter','  if (status === "") return orders;\n  return orders.filter')
-function App(){
+export default function App(){
   const host=useRef<HTMLDivElement>(null),world=useRef<ReturnType<typeof studioScene>|null>(null)
   const [member,setMember]=useState<Member>('Jarvis'),[panel,setPanel]=useState(false),[settings,setSettings]=useState(false)
   const [run,setRun]=useState<Run>({phase:'idle'}),[mode,setMode]=useState(''),[error,setError]=useState(''),[detail,setDetail]=useState(false)
@@ -64,4 +62,3 @@ function App(){
     <button className="primary" disabled={!window.studio||busy}>开始开发与评审</button>{!window.studio&&<p>请在桌面应用中运行真实任务。浏览器支持场景和演示回放。</p>}</form>:<><small>{mode}</small><h2>交接记录</h2><h4>原文件</h4><pre>{run.before}</pre><h4>DUM-E 的修改</h4><pre>{run.after}</pre><h4>Jarvis 的评审</h4><p>{run.review||'评审中…'}</p>{run.dir&&<button onClick={()=>window.studio?.folder()}>打开产物目录 ↗</button>}</>}</section></div>}
   </main>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
