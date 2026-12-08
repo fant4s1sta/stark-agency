@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+const title = readFileSync(process.argv[2], 'utf8').split(/\r?\n/, 1)[0];
+const format = /^(?:feat|fix|docs|refactor|test|style|perf|build|ci|chore|revert)(?:\([^():\s]+\))?!?: (?=\S)(.*)$/u;
+const description = title.match(format)?.[1];
+if (!/^Merge /.test(title) && !(description && /\p{Script=Han}/u.test(description))) {
+  console.error('提交标题请使用「类型(范围): 中文描述」，例如 feat(studio): 实现角色点选。详见 CONTRIBUTING.md。');
+  process.exit(1);
+}
