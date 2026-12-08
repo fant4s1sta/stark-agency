@@ -1,0 +1,54 @@
+{
+  "name": "stark-agency",
+  "productName": "Stark Agency",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "desktop.cjs",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && electron .",
+    "preview": "vite --host 127.0.0.1",
+    "package": "npm run build && electron-builder"
+  },
+  "build": {
+    "appId": "studio.stark.agency",
+    "files": [
+      "dist/**",
+      "desktop.cjs",
+      "preload.cjs",
+      "workflow.cjs"
+    ],
+    "linux": {
+      "target": "deb",
+      "category": "Development"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "electron": "^41.10.7",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "author": {
+    "name": "Stark Agency",
+    "email": "yifan.zhu.1111@hotmail.com"
+  },
+  "description": "可视化开发与评审工作室",
+  "homepage": "https://github.com/fant4s1sta/stark-agency"
+}
