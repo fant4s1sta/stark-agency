@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "start": "npm run build && electron .",
     "preview": "vite --host 127.0.0.1",
-    "package": "npm run build && electron-builder"
+    "package": "npm run build && electron-builder",
+    "test": "node --test tests/*.test.cjs"
   },
   "build": {
     "appId": "studio.stark.agency",
@@ -32,13 +33,11 @@
   },
   "dependencies": {
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
     "electron": "^41.10.7",
     "electron-builder": "^26.18.0",
     "typescript": "^7.0.2",

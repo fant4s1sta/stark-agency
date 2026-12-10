@@ -1,7 +1,16 @@
-const {contextBridge,ipcRenderer}=require('electron')
-contextBridge.exposeInMainWorld('studio',{
-  run:config=>ipcRenderer.invoke('run',config),
-  state:()=>ipcRenderer.invoke('state'),
-  folder:()=>ipcRenderer.invoke('folder'),
-  listen:callback=>{const listener=(_,s)=>callback(s);ipcRenderer.on('progress',listener);return ()=>ipcRenderer.removeListener('progress',listener)}
+const { contextBridge, ipcRenderer } = require('electron')
+
+contextBridge.exposeInMainWorld('studio', {
+  state: () => ipcRenderer.invoke('state'),
+  chooseProject: () => ipcRenderer.invoke('choose-project'),
+  create: (config) => ipcRenderer.invoke('create', config),
+  review: (decision) => ipcRenderer.invoke('review', decision),
+  retry: (task) => ipcRenderer.invoke('retry', task),
+  cancel: (id) => ipcRenderer.invoke('cancel', id),
+  folder: (delivery) => ipcRenderer.invoke('folder', delivery),
+  listen(callback) {
+    const listener = (_, snapshot) => callback(snapshot)
+    ipcRenderer.on('progress', listener)
+    return () => ipcRenderer.removeListener('progress', listener)
+  },
 })
